@@ -8,6 +8,14 @@ TimeTracker is a local-first application for recording and reviewing how time is
 
 The application works offline and stores data locally. Data can be synchronized between devices using peer-to-peer synchronization, without requiring a central server. Users retain control over their data.
 
+## Desired optional requirements
+
+- Local data persistence (offline),
+- CI/CD,
+- Tests,
+- Custom painting,
+- Platform Channels (geolocation, shared file access)
+
 ## User Stories
 
 ### US1 — Record activities
