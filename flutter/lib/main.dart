@@ -53,17 +53,22 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class Event {
+  Event({required this.timestamp, required this.name});
 
-  void _incrementCounter() {
+  int timestamp;
+  String name;
+}
+
+class _MyHomePageState extends State<MyHomePage> {
+  final events = <Event>[
+    Event(timestamp: 1, name: "Event 1"),
+    Event(timestamp: 2, name: "Event 2"),
+  ];
+
+  void addEvent(Event event) {
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      events.add(event);
     });
   }
 
@@ -104,16 +109,33 @@ class _MyHomePageState extends State<MyHomePage> {
           // wireframe for each widget.
           mainAxisAlignment: .center,
           children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+            Column(
+              children: events
+                  .map(
+                    (event) => Row(
+                      children: [
+                        Text(event.timestamp.toString()),
+                        Text(event.name),
+                      ],
+                    ),
+                  )
+                  .toList(),
             ),
+            // Row(
+            //   children: [
+            //     TextField(
+            //       decoration: InputDecoration(
+            //         border: OutlineInputBorder(),
+            //         hintText: 'Event name',
+            //       ),
+            //     ),
+            //   ],
+            // ),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
+        onPressed: () => addEvent(Event(timestamp: 1, name: "Test Event")),
         tooltip: 'Increment',
         child: const Icon(Icons.add),
       ),
