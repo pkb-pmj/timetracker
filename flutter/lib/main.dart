@@ -70,6 +70,14 @@ class _MyHomePageState extends State<MyHomePage> {
     Event(timestamp: DateTime.now(), name: "Event 2"),
   ];
 
+  final controller = TextEditingController();
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
   void addEvent(Event event) {
     setState(() {
       events.add(event);
@@ -95,34 +103,44 @@ class _MyHomePageState extends State<MyHomePage> {
         title: Text(widget.title),
       ),
       body: Column(
-        mainAxisAlignment: .start,
-        children: events
-            .map(
-              (event) => Padding(
-                padding: .all(5),
-                child: Row(
-                  spacing: 10,
-                  children: [Text(event.displayTimestamp()), Text(event.name)],
-                ),
+        mainAxisAlignment: .spaceBetween,
+        children: [
+          Column(
+            mainAxisAlignment: .start,
+            children: events
+                .map(
+                  (event) => Padding(
+                    padding: .all(5),
+                    child: Row(
+                      spacing: 10,
+                      children: [
+                        Text(event.displayTimestamp()),
+                        Text(event.name),
+                      ],
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+            child: TextField(
+              controller: controller,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(),
+                hintText: 'Enter a search term',
               ),
-            )
-            .toList(),
-        // Row(
-        //   children: [
-        //     TextField(
-        //       decoration: InputDecoration(
-        //         border: OutlineInputBorder(),
-        //         hintText: 'Event name',
-        //       ),
-        //     ),
-        //   ],
-        // ),
+            ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => addEvent(
           Event(
             timestamp: DateTime.now(),
-            name: "Test Event ${events.length + 1}",
+            name: controller.text == ''
+                ? "Test Event ${events.length + 1}"
+                : controller.text,
           ),
         ),
         tooltip: 'New Event',
