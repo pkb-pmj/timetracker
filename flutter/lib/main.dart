@@ -56,14 +56,18 @@ class MyHomePage extends StatefulWidget {
 class Event {
   Event({required this.timestamp, required this.name});
 
-  int timestamp;
+  DateTime timestamp;
   String name;
+
+  String displayTimestamp() {
+    return '${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}';
+  }
 }
 
 class _MyHomePageState extends State<MyHomePage> {
   final events = <Event>[
-    Event(timestamp: 1, name: "Event 1"),
-    Event(timestamp: 2, name: "Event 2"),
+    Event(timestamp: DateTime.now(), name: "Event 1"),
+    Event(timestamp: DateTime.now(), name: "Event 2"),
   ];
 
   void addEvent(Event event) {
@@ -90,53 +94,38 @@ class _MyHomePageState extends State<MyHomePage> {
         // the App.build method, and use it to set our appbar title.
         title: Text(widget.title),
       ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            Column(
-              children: events
-                  .map(
-                    (event) => Row(
-                      children: [
-                        Text(event.timestamp.toString()),
-                        Text(event.name),
-                      ],
-                    ),
-                  )
-                  .toList(),
-            ),
-            // Row(
-            //   children: [
-            //     TextField(
-            //       decoration: InputDecoration(
-            //         border: OutlineInputBorder(),
-            //         hintText: 'Event name',
-            //       ),
-            //     ),
-            //   ],
-            // ),
-          ],
-        ),
+      body: Column(
+        mainAxisAlignment: .start,
+        children: events
+            .map(
+              (event) => Padding(
+                padding: .all(5),
+                child: Row(
+                  spacing: 10,
+                  children: [Text(event.displayTimestamp()), Text(event.name)],
+                ),
+              ),
+            )
+            .toList(),
+        // Row(
+        //   children: [
+        //     TextField(
+        //       decoration: InputDecoration(
+        //         border: OutlineInputBorder(),
+        //         hintText: 'Event name',
+        //       ),
+        //     ),
+        //   ],
+        // ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => addEvent(Event(timestamp: 1, name: "Test Event")),
-        tooltip: 'Increment',
+        onPressed: () => addEvent(
+          Event(
+            timestamp: DateTime.now(),
+            name: "Test Event ${events.length + 1}",
+          ),
+        ),
+        tooltip: 'New Event',
         child: const Icon(Icons.add),
       ),
     );
