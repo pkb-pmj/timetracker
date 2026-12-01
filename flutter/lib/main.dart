@@ -35,6 +35,23 @@ class Event {
   String displayTimestamp() {
     return '${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}';
   }
+
+  Widget timestampWidget() {
+    return Row(
+      crossAxisAlignment: .baseline,
+      textBaseline: .alphabetic,
+      children: [
+        Text(displayTimestamp()),
+        Text(
+          ":${timestamp.second.toString().padLeft(2, '0')}",
+          style: TextStyle(
+            fontSize: 10,
+            color: const .fromARGB(255, 64, 64, 64),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _MyHomePageState extends State<MyHomePage> {
@@ -75,23 +92,7 @@ class _MyHomePageState extends State<MyHomePage> {
                     padding: .all(5),
                     child: Row(
                       spacing: 10,
-                      children: [
-                        Row(
-                          crossAxisAlignment: .baseline,
-                          textBaseline: .alphabetic,
-                          children: [
-                            Text(event.displayTimestamp()),
-                            Text(
-                              ":${event.timestamp.second.toString().padLeft(2, '0')}",
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: const .fromARGB(255, 64, 64, 64),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Text(event.name),
-                      ],
+                      children: [event.timestampWidget(), Text(event.name)],
                     ),
                   ),
                 )
