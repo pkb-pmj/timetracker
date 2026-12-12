@@ -88,6 +88,23 @@ class const ActivityWidget(final Activity activity, {super.key})
   );
 }
 
+class const TimelineWidget(final Repository repository, {super.key})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+    itemBuilder: (context, index) {
+      final record = repository.records[index];
+      switch (record) {
+        case Event event:
+          return EventWidget(event);
+        case Activity activity:
+          return ActivityWidget(activity);
+      }
+    },
+    itemCount: repository.records.length,
+  );
+}
+
 class _MyHomePageState extends State<MyHomePage> {
   final repository = Repository();
 
@@ -115,20 +132,7 @@ class _MyHomePageState extends State<MyHomePage> {
       body: Column(
         mainAxisAlignment: .spaceBetween,
         children: [
-          Expanded(
-            child: ListView.builder(
-              itemBuilder: (context, index) {
-                final record = repository.records[index];
-                switch (record) {
-                  case Event event:
-                    return EventWidget(event);
-                  case Activity activity:
-                    return ActivityWidget(activity);
-                }
-              },
-              itemCount: repository.records.length,
-            ),
-          ),
+          Expanded(child: TimelineWidget(repository)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 16),
             child: TextField(
