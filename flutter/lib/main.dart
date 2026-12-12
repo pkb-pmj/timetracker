@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uuid/v7.dart';
 
 void main() {
   runApp(const MyApp());
@@ -26,11 +27,8 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class Event {
-  Event({required this.timestamp, required this.name});
-
-  DateTime timestamp;
-  String name;
+class Event({required final DateTime timestamp, required final String name}) {
+  final id = UuidV7();
 
   String displayTimestamp() {
     return '${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}';
@@ -84,19 +82,21 @@ class _MyHomePageState extends State<MyHomePage> {
       body: Column(
         mainAxisAlignment: .spaceBetween,
         children: [
-          Column(
-            mainAxisAlignment: .start,
-            children: events
-                .map(
-                  (event) => Padding(
-                    padding: .all(5),
-                    child: Row(
-                      spacing: 10,
-                      children: [event.timestampWidget(), Text(event.name)],
-                    ),
+          Expanded(
+            child: ListView.builder(
+              itemBuilder: (context, index) {
+                final event = events[index];
+                return Padding(
+                  key: ValueKey(event.id),
+                  padding: .all(5),
+                  child: Row(
+                    spacing: 10,
+                    children: [event.timestampWidget(), Text(event.name)],
                   ),
-                )
-                .toList(),
+                );
+              },
+              itemCount: events.length,
+            ),
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 16),
