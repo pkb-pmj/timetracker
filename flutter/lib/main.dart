@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:uuid/v7.dart';
+import 'package:timetracker/db.dart';
 
 void main() {
   runApp(const MyApp());
@@ -27,36 +27,69 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class Event({required final DateTime timestamp, required final String name}) {
-  final id = UuidV7();
-
-  String displayTimestamp() {
+class const TimestampWidget(final DateTime? timestamp, {super.key})
+    extends StatelessWidget {
+  String displayTimestamp(DateTime timestamp) {
     return '${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}';
   }
 
-  Widget timestampWidget() {
-    return Row(
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: .baseline,
+    textBaseline: .alphabetic,
+    children: timestamp != null
+        ? [
+            Text(displayTimestamp(timestamp!)),
+            Text(
+              ":${timestamp!.second.toString().padLeft(2, '0')}",
+              style: TextStyle(
+                fontSize: 10,
+                color: const .fromARGB(255, 64, 64, 64),
+              ),
+            ),
+          ]
+        : [],
+  );
+}
+
+class const EventWidget(final Event event, {super.key})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: ValueKey(event.id),
+    padding: .all(5),
+    child: Row(
+      spacing: 10,
       crossAxisAlignment: .baseline,
       textBaseline: .alphabetic,
+      children: [TimestampWidget(event.timestamp), Text(event.name)],
+    ),
+  );
+}
+
+class const ActivityWidget(final Activity activity, {super.key})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: ValueKey(activity.id),
+    padding: .all(5),
+    child: Row(
+      spacing: 10,
       children: [
-        Text(displayTimestamp()),
-        Text(
-          ":${timestamp.second.toString().padLeft(2, '0')}",
-          style: TextStyle(
-            fontSize: 10,
-            color: const .fromARGB(255, 64, 64, 64),
-          ),
+        Column(
+          children: [
+            TimestampWidget(activity.start),
+            TimestampWidget(activity.end),
+          ],
         ),
+        Text(activity.name),
       ],
-    );
-  }
+    ),
+  );
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final events = <Event>[
-    Event(timestamp: DateTime.now(), name: "Event 1"),
-    Event(timestamp: DateTime.now(), name: "Event 2"),
-  ];
+  final repository = Repository();
 
   final controller = TextEditingController();
 
@@ -66,9 +99,9 @@ class _MyHomePageState extends State<MyHomePage> {
     super.dispose();
   }
 
-  void addEvent(Event event) {
+  void addEvent(String name) {
     setState(() {
-      events.add(event);
+      repository.createEvent(name, .now());
     });
   }
 
@@ -85,17 +118,15 @@ class _MyHomePageState extends State<MyHomePage> {
           Expanded(
             child: ListView.builder(
               itemBuilder: (context, index) {
-                final event = events[index];
-                return Padding(
-                  key: ValueKey(event.id),
-                  padding: .all(5),
-                  child: Row(
-                    spacing: 10,
-                    children: [event.timestampWidget(), Text(event.name)],
-                  ),
-                );
+                final record = repository.records[index];
+                switch (record) {
+                  case Event event:
+                    return EventWidget(event);
+                  case Activity activity:
+                    return ActivityWidget(activity);
+                }
               },
-              itemCount: events.length,
+              itemCount: repository.records.length,
             ),
           ),
           Padding(
@@ -112,12 +143,9 @@ class _MyHomePageState extends State<MyHomePage> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => addEvent(
-          Event(
-            timestamp: DateTime.now(),
-            name: controller.text == ''
-                ? "Test Event ${events.length + 1}"
-                : controller.text,
-          ),
+          controller.text == ''
+              ? "Test Event ${repository.records.length + 1}"
+              : controller.text,
         ),
         tooltip: 'New Event',
         child: const Icon(Icons.add),
