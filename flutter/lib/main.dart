@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:timetracker/db.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => Repository(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -106,20 +112,12 @@ class const TimelineWidget(final Repository repository, {super.key})
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final repository = Repository();
-
   final controller = TextEditingController();
 
   @override
   void dispose() {
     controller.dispose();
     super.dispose();
-  }
-
-  void addEvent(String name) {
-    setState(() {
-      repository.createEvent(name, .now());
-    });
   }
 
   @override
@@ -132,7 +130,12 @@ class _MyHomePageState extends State<MyHomePage> {
       body: Column(
         mainAxisAlignment: .spaceBetween,
         children: [
-          Expanded(child: TimelineWidget(repository)),
+          Expanded(
+            child: Consumer<Repository>(
+              builder: (context, repository, child) =>
+                  TimelineWidget(repository),
+            ),
+          ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 16),
             child: TextField(
@@ -146,11 +149,14 @@ class _MyHomePageState extends State<MyHomePage> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => addEvent(
-          controller.text == ''
-              ? "Test Event ${repository.records.length + 1}"
-              : controller.text,
-        ),
+        onPressed: () {
+          final repository = Provider.of<Repository>(context, listen: false);
+          repository.createEvent(
+            controller.text == ''
+                ? "Test Event ${repository.records.length + 1}"
+                : controller.text,
+          );
+        },
         tooltip: 'New Event',
         child: const Icon(Icons.add),
       ),

@@ -1,3 +1,6 @@
+import 'dart:collection';
+
+import 'package:flutter/foundation.dart';
 import 'package:uuid/v7.dart';
 
 sealed class TemporalRecord {
@@ -23,22 +26,25 @@ class Activity(final DateTime start, final DateTime? end, final String name)
   DateTime? getLastTimestamp() => end;
 }
 
-class Repository {
-  final records = <TemporalRecord>[];
+class Repository extends ChangeNotifier {
+  final List<TemporalRecord> _records = [];
 
-  void createEvent(String name, DateTime? timestamp) {
-    records.add(Event(timestamp ?? .now(), name));
-    records.sort(
+  UnmodifiableListView<TemporalRecord> get records =>
+      UnmodifiableListView(_records);
+
+  void createEvent(String name, [DateTime? timestamp]) {
+    _records.add(Event(timestamp ?? .now(), name));
+    _records.sort(
       (a, b) => a.getFirstTimestamp().compareTo(b.getFirstTimestamp()),
     );
+    notifyListeners();
   }
 
-  void createActivity(String name, DateTime? start, DateTime? end) {
-    records.add(Activity(start ?? .now(), end, name));
-    records.sort(
+  void createActivity(String name, [DateTime? start, DateTime? end]) {
+    _records.add(Activity(start ?? .now(), end, name));
+    _records.sort(
       (a, b) => a.getFirstTimestamp().compareTo(b.getFirstTimestamp()),
     );
+    notifyListeners();
   }
-
-  List<TemporalRecord> getAll() => records;
 }
