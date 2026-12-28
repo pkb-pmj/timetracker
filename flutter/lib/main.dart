@@ -94,6 +94,26 @@ class const ActivityWidget(final Activity activity, {super.key})
   );
 }
 
+class const KeyValueWidget(final KeyValue value, {super.key})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: ValueKey(value.id),
+    padding: .all(5),
+    child: Row(
+      spacing: 10,
+      crossAxisAlignment: .baseline,
+      textBaseline: .alphabetic,
+      children: [
+        TimestampWidget(value.timestamp),
+        Text(value.key),
+        Text(":"),
+        Text(value.value),
+      ],
+    ),
+  );
+}
+
 class const TimelineWidget(final Repository repository, {super.key})
     extends StatelessWidget {
   @override
@@ -105,6 +125,8 @@ class const TimelineWidget(final Repository repository, {super.key})
           return EventWidget(event);
         case Activity activity:
           return ActivityWidget(activity);
+        case KeyValue value:
+          return KeyValueWidget(value);
       }
     },
     itemCount: repository.records.length,

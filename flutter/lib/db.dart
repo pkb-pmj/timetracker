@@ -29,21 +29,37 @@ class Activity(final DateTime start, final DateTime? end, final String name)
   DateTime? get lastTimestamp => end;
 }
 
+class KeyValue(final DateTime timestamp, final String key, final String value)
+    extends TemporalRecord {
+  @override
+  DateTime get firstTimestamp => timestamp;
+  @override
+  DateTime? get lastTimestamp => timestamp;
+}
+
 class Repository extends ChangeNotifier {
   final List<TemporalRecord> _records = [];
 
   UnmodifiableListView<TemporalRecord> get records =>
       UnmodifiableListView(_records);
 
-  void createEvent(String name, [DateTime? timestamp]) {
-    _records.add(Event(timestamp ?? .now(), name));
+  void _sortAndNotify() {
     _records.sort((a, b) => a.compareToFirstTimestamp(b));
     notifyListeners();
   }
 
+  void createEvent(String name, [DateTime? timestamp]) {
+    _records.add(Event(timestamp ?? .now(), name));
+    _sortAndNotify();
+  }
+
   void createActivity(String name, [DateTime? start, DateTime? end]) {
     _records.add(Activity(start ?? .now(), end, name));
-    _records.sort((a, b) => a.compareToFirstTimestamp(b));
-    notifyListeners();
+    _sortAndNotify();
+  }
+
+  void createKeyValue(String key, String value, [DateTime? timestamp]) {
+    _records.add(KeyValue(timestamp ?? .now(), key, value));
+    _sortAndNotify();
   }
 }
