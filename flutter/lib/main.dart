@@ -45,63 +45,86 @@ class MyHomePage extends StatelessWidget {
                   TimelineWidget(repository),
             ),
           ),
-          Row(
-            children: [
-              TextButton(
-                onPressed: () => createEvent(context),
-                child: Text("New Event"),
-              ),
-              TextButton(onPressed: () {}, child: Text("New Activity")),
-              TextButton(onPressed: () {}, child: Text("New Key-Value")),
-            ],
-          ),
+          CreateRecordWidget(),
         ],
       ),
     );
   }
-
-  void createEvent(BuildContext context) async {
-    final repository = Provider.of<Repository>(context, listen: false);
-    final name = await showModalBottomSheet<String>(
-      context: context,
-      builder: (context) => CreateEventModal(),
-    );
-    if (name != null) {
-      repository.createEvent(
-        name == '' ? "Test Event ${repository.records.length + 1}" : name,
-      );
-    }
-  }
 }
 
-class CreateEventModal extends StatefulWidget {
-  const CreateEventModal({super.key});
+class CreateRecordWidget extends StatefulWidget {
+  const CreateRecordWidget({super.key});
 
   @override
-  State<CreateEventModal> createState() => _CreateEventModalState();
+  State<CreateRecordWidget> createState() => _CreateRecordWidgetState();
 }
 
-class _CreateEventModalState extends State<CreateEventModal> {
+class _CreateRecordWidgetState extends State<CreateRecordWidget> {
   final controller = TextEditingController();
+  final focusNode = FocusNode();
+
+  TemporalRecordType type = .event;
+
+  void createEvent(BuildContext context, String name) async {
+    final repository = Provider.of<Repository>(context, listen: false);
+    repository.createEvent(
+      name == '' ? "Test Event ${repository.records.length + 1}" : name,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        TextField(
-          controller: controller,
-          decoration: InputDecoration(
-            border: OutlineInputBorder(),
-            hintText: 'Enter event name',
+    return Padding(
+      padding: .all(4),
+      child: Row(
+        spacing: 4,
+        children: [
+          DropdownButton(
+            value: type,
+            items: [
+              DropdownMenuItem(
+                value: TemporalRecordType.event,
+                child: Text("Event"),
+              ),
+              DropdownMenuItem(
+                value: TemporalRecordType.activity,
+                child: Text("Activity"),
+              ),
+              DropdownMenuItem(
+                value: TemporalRecordType.keyValue,
+                child: Text("Key-Value"),
+              ),
+            ],
+            onChanged: (value) => setState(() {
+              if (value != null) type = value;
+            }),
           ),
-        ),
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context, controller.text);
-          },
-          child: Text("Create Event"),
-        ),
-      ],
+          Expanded(
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              onSubmitted: (value) {
+                createEvent(context, value);
+                controller.clear();
+                focusNode.requestFocus();
+              },
+              decoration: InputDecoration(
+                border: OutlineInputBorder(),
+                hintText: 'Enter $type name',
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => createEvent(context, controller.text),
+            style: ButtonStyle(
+              shape: .all(
+                RoundedRectangleBorder(borderRadius: .all(.circular(4))),
+              ),
+            ),
+            child: Text("Create $type"),
+          ),
+        ],
+      ),
     );
   }
 

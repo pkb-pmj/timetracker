@@ -13,6 +13,8 @@ sealed class TemporalRecord {
       firstTimestamp.compareTo(other.firstTimestamp);
 }
 
+enum TemporalRecordType { event, activity, keyValue }
+
 class Event(final DateTime timestamp, final String name)
     extends TemporalRecord {
   @override
