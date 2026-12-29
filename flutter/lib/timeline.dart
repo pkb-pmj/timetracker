@@ -1,28 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:timetracker/db.dart';
 
-class const TimestampWidget(final DateTime? timestamp, {super.key})
+class const TimestampWidget(final DateTime timestamp, {super.key})
     extends StatelessWidget {
-  String displayTimestamp(DateTime timestamp) {
-    return '${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}';
-  }
-
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: .baseline,
-    textBaseline: .alphabetic,
-    children: timestamp != null
-        ? [
-            Text(displayTimestamp(timestamp!)),
-            Text(
-              ":${timestamp!.second.toString().padLeft(2, '0')}",
-              style: TextStyle(
-                fontSize: 10,
-                color: const .fromARGB(255, 64, 64, 64),
-              ),
-            ),
-          ]
-        : [],
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: timestamp.hour.toString().padLeft(2, '0')),
+        TextSpan(text: ':'),
+        TextSpan(text: timestamp.minute.toString().padLeft(2, '0')),
+        TextSpan(
+          text: ':',
+          style: TextStyle(
+            fontSize: 10,
+            color: const .fromARGB(255, 64, 64, 64),
+          ),
+        ),
+        TextSpan(
+          text: timestamp.second.toString().padLeft(2, '0'),
+          style: TextStyle(
+            fontSize: 10,
+            color: const .fromARGB(255, 64, 64, 64),
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -53,7 +56,7 @@ class const ActivityWidget(final Activity activity, {super.key})
         Column(
           children: [
             TimestampWidget(activity.start),
-            TimestampWidget(activity.end),
+            activity.end != null ? TimestampWidget(activity.end!) : Text('...'),
           ],
         ),
         Text(activity.name),
@@ -74,9 +77,7 @@ class const KeyValueWidget(final KeyValue value, {super.key})
       textBaseline: .alphabetic,
       children: [
         TimestampWidget(value.timestamp),
-        Text(value.key),
-        Text(":"),
-        Text(value.value),
+        Text("${value.key} = ${value.value}"),
       ],
     ),
   );
