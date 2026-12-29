@@ -132,6 +132,7 @@ class _CreateRecordWidgetState extends State<CreateRecordWidget> {
             onSelectionChanged: (value) {
               setState(() => type = value.first);
               valueController.clear();
+              keyFocusNode.requestFocus();
             },
           ),
           Row(
