@@ -40,7 +40,30 @@ List<Widget> getEditButtons(UuidV7 id, BuildContext context) => [
   ),
   IconButton(
     icon: Icon(Icons.delete_outline_outlined),
-    onPressed: () => (),
+    onPressed: () => {
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text("Delete?"),
+          actions: [
+            TextButton(
+              child: Text("Cancel"),
+              onPressed: () => Navigator.pop(context),
+            ),
+            TextButton(
+              child: Text("Delete"),
+              onPressed: () {
+                Provider.of<Repository>(
+                  context,
+                  listen: false,
+                ).deleteRecord(id);
+                Navigator.pop(context);
+              },
+            ),
+          ],
+        ),
+      ),
+    },
     visualDensity: .compact,
   ),
 ];

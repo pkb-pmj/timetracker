@@ -74,4 +74,9 @@ class Repository extends ChangeNotifier {
     }
     _sortAndNotify();
   }
+
+  void deleteRecord(UuidV7 id) {
+    _records.removeWhere((r) => r.id == id);
+    notifyListeners();
+  }
 }
