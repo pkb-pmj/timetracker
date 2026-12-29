@@ -75,53 +75,49 @@ class _CreateRecordWidgetState extends State<CreateRecordWidget> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: .all(4),
-      child: Row(
-        spacing: 4,
+      padding: .all(12),
+      child: Column(
+        spacing: 8,
+        crossAxisAlignment: .stretch,
         children: [
-          DropdownButton(
-            value: type,
-            items: [
-              DropdownMenuItem(
+          SegmentedButton(
+            selected: .from([type]),
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
                 value: TemporalRecordType.event,
-                child: Text("Event"),
+                label: Text("Event"),
               ),
-              DropdownMenuItem(
+              ButtonSegment(
                 value: TemporalRecordType.activity,
-                child: Text("Activity"),
+                label: Text("Activity"),
               ),
-              DropdownMenuItem(
+              ButtonSegment(
                 value: TemporalRecordType.keyValue,
-                child: Text("Key-Value"),
+                label: Text("Key-Value"),
               ),
             ],
-            onChanged: (value) => setState(() {
-              if (value != null) type = value;
-            }),
+            onSelectionChanged: (value) => setState(() => type = value.first),
           ),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              focusNode: focusNode,
-              onSubmitted: (value) {
-                createEvent(context, value);
-                controller.clear();
-                focusNode.requestFocus();
-              },
-              decoration: InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'Enter $type name',
+          TextField(
+            controller: controller,
+            focusNode: focusNode,
+            onSubmitted: (value) {
+              createEvent(context, value);
+              controller.clear();
+              focusNode.requestFocus();
+            },
+            decoration: InputDecoration(
+              border: OutlineInputBorder(),
+              hintText: 'Enter $type name',
+              suffixIcon: IconButton(
+                icon: const Icon(Icons.send),
+                onPressed: () {
+                  createEvent(context, controller.text);
+                  controller.clear();
+                },
               ),
             ),
-          ),
-          ElevatedButton(
-            onPressed: () => createEvent(context, controller.text),
-            style: ButtonStyle(
-              shape: .all(
-                RoundedRectangleBorder(borderRadius: .all(.circular(4))),
-              ),
-            ),
-            child: Text("Create $type"),
           ),
         ],
       ),
