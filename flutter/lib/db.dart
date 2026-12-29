@@ -23,7 +23,7 @@ class Event(final DateTime timestamp, final String name)
   DateTime? get lastTimestamp => timestamp;
 }
 
-class Activity(final DateTime start, final DateTime? end, final String name)
+class Activity(final DateTime start, var DateTime? end, final String name)
     extends TemporalRecord {
   @override
   DateTime get firstTimestamp => start;
@@ -62,6 +62,16 @@ class Repository extends ChangeNotifier {
 
   void createKeyValue(String key, String value, [DateTime? timestamp]) {
     _records.add(KeyValue(timestamp ?? .now(), key, value));
+    _sortAndNotify();
+  }
+
+  void finishActivity(UuidV7 id, [DateTime? timestamp]) {
+    final record = _records.firstWhere((r) => r.id == id);
+    if (record case Activity a) {
+      a.end = timestamp ?? .now();
+    } else {
+      throw ('not an Activity', record);
+    }
     _sortAndNotify();
   }
 }

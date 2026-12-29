@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:timetracker/db.dart';
 import 'package:uuid/v7.dart';
 
@@ -31,7 +32,7 @@ class const TimestampWidget(final DateTime timestamp, {super.key})
   );
 }
 
-List<Widget> getEditButtons(UuidV7 id) => [
+List<Widget> getEditButtons(UuidV7 id, BuildContext context) => [
   IconButton(
     icon: Icon(Icons.edit_outlined),
     onPressed: () => (),
@@ -66,7 +67,7 @@ class const RecordWidget(
           ),
         ),
       ),
-      Row(children: [...buttonChildren, ...getEditButtons(id)]),
+      Row(children: [...buttonChildren, ...getEditButtons(id, context)]),
     ],
   );
 }
@@ -93,18 +94,24 @@ class const ActivityWidget(final Activity activity, {super.key})
       Column(
         children: [
           TimestampWidget(activity.start),
-          activity.end != null ? TimestampWidget(activity.end!) : Text('...'),
+          activity.end != null
+              ? TimestampWidget(activity.end!)
+              : Text('...', style: TextStyle(fontSize: 16)),
         ],
       ),
       Expanded(child: Text(activity.name, style: TextStyle(fontSize: 16))),
     ],
     buttonChildren: [
-      TextButton.icon(
-        label: Text('Finish'),
-        icon: Icon(Icons.timer_outlined),
-        onPressed: () => (),
-        style: ButtonStyle(visualDensity: .compact),
-      ),
+      if (activity.end == null)
+        TextButton.icon(
+          label: Text('Finish'),
+          icon: Icon(Icons.timer_outlined),
+          onPressed: () => Provider.of<Repository>(
+            context,
+            listen: false,
+          ).finishActivity(activity.id),
+          style: ButtonStyle(visualDensity: .compact),
+        ),
     ],
     key: ValueKey(activity.id),
   );
