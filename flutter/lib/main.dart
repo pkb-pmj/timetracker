@@ -65,11 +65,14 @@ class _CreateRecordWidgetState extends State<CreateRecordWidget> {
 
   TemporalRecordType type = .event;
 
-  void createEvent(BuildContext context, String name) async {
+  void createEvent(BuildContext context) async {
+    final name = controller.text;
     final repository = Provider.of<Repository>(context, listen: false);
     repository.createEvent(
       name == '' ? "Test Event ${repository.records.length + 1}" : name,
     );
+    controller.clear();
+    focusNode.requestFocus();
   }
 
   @override
@@ -102,20 +105,13 @@ class _CreateRecordWidgetState extends State<CreateRecordWidget> {
           TextField(
             controller: controller,
             focusNode: focusNode,
-            onSubmitted: (value) {
-              createEvent(context, value);
-              controller.clear();
-              focusNode.requestFocus();
-            },
+            onSubmitted: (_) => createEvent(context),
             decoration: InputDecoration(
               border: OutlineInputBorder(),
               hintText: 'Enter $type name',
               suffixIcon: IconButton(
                 icon: const Icon(Icons.send),
-                onPressed: () {
-                  createEvent(context, controller.text);
-                  controller.clear();
-                },
+                onPressed: () => createEvent(context),
               ),
             ),
           ),
