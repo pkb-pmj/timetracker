@@ -60,19 +60,48 @@ class CreateRecordWidget extends StatefulWidget {
 }
 
 class _CreateRecordWidgetState extends State<CreateRecordWidget> {
-  final controller = TextEditingController();
-  final focusNode = FocusNode();
+  final keyController = TextEditingController();
+  final valueController = TextEditingController();
+  final keyFocusNode = FocusNode();
+  final valueFocusNode = FocusNode();
 
   TemporalRecordType type = .event;
 
-  void createEvent(BuildContext context) async {
-    final name = controller.text;
+  void createRecord(BuildContext context) async {
+    final key = keyController.text;
+    final value = valueController.text;
     final repository = Provider.of<Repository>(context, listen: false);
-    repository.createEvent(
-      name == '' ? "Test Event ${repository.records.length + 1}" : name,
-    );
-    controller.clear();
-    focusNode.requestFocus();
+
+    switch (type) {
+      case .event:
+        repository.createEvent(
+          key == '' ? "Test Event ${repository.records.length + 1}" : key,
+        );
+      case .activity:
+        repository.createActivity(
+          key == '' ? "Test Activity ${repository.records.length + 1}" : key,
+        );
+      case .keyValue:
+        repository.createKeyValue(
+          key == '' ? "Test Key ${repository.records.length + 1}" : key,
+          value,
+        );
+    }
+
+    keyController.clear();
+    valueController.clear();
+    keyFocusNode.requestFocus();
+  }
+
+  String get placeholder1 {
+    switch (type) {
+      case .event:
+        return "Event name";
+      case .activity:
+        return "Activity name";
+      case .keyValue:
+        return "Key";
+    }
   }
 
   @override
@@ -100,20 +129,52 @@ class _CreateRecordWidgetState extends State<CreateRecordWidget> {
                 label: Text("Key-Value"),
               ),
             ],
-            onSelectionChanged: (value) => setState(() => type = value.first),
+            onSelectionChanged: (value) {
+              setState(() => type = value.first);
+              valueController.clear();
+            },
           ),
-          TextField(
-            controller: controller,
-            focusNode: focusNode,
-            onSubmitted: (_) => createEvent(context),
-            decoration: InputDecoration(
-              border: OutlineInputBorder(),
-              hintText: 'Enter $type name',
-              suffixIcon: IconButton(
-                icon: const Icon(Icons.send),
-                onPressed: () => createEvent(context),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: keyController,
+                  focusNode: keyFocusNode,
+                  onSubmitted: type == .keyValue
+                      ? (_) => valueFocusNode.requestFocus()
+                      : (_) => createRecord(context),
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(),
+                    hintText: placeholder1,
+                    suffixIcon: type == .keyValue
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.send),
+                            onPressed: () => createRecord(context),
+                          ),
+                  ),
+                ),
               ),
-            ),
+              if (type == .keyValue)
+                Text(" = ", style: TextStyle(fontSize: 20)),
+              if (type == .keyValue)
+                Expanded(
+                  child: TextField(
+                    controller: valueController,
+                    focusNode: valueFocusNode,
+                    textInputAction: .next,
+                    onSubmitted: (_) => createRecord(context),
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(),
+                      hintText: "Value",
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.send),
+                        onPressed: () => createRecord(context),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -122,7 +183,10 @@ class _CreateRecordWidgetState extends State<CreateRecordWidget> {
 
   @override
   void dispose() {
-    controller.dispose();
+    keyController.dispose();
+    valueController.dispose();
+    keyFocusNode.dispose();
+    valueFocusNode.dispose();
     super.dispose();
   }
 }
