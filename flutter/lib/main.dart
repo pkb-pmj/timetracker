@@ -45,7 +45,10 @@ class MyHomePage extends StatelessWidget {
                   TimelineWidget(repository),
             ),
           ),
-          CreateRecordWidget(),
+          TapRegion(
+            child: CreateRecordWidget(),
+            onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+          ),
         ],
       ),
     );
@@ -93,7 +96,7 @@ class _CreateRecordWidgetState extends State<CreateRecordWidget> {
     keyFocusNode.requestFocus();
   }
 
-  String get placeholder1 {
+  String get keyLabelText {
     switch (type) {
       case .event:
         return "Event name";
@@ -118,15 +121,15 @@ class _CreateRecordWidgetState extends State<CreateRecordWidget> {
             segments: [
               ButtonSegment(
                 value: TemporalRecordType.event,
-                label: Text("Event"),
+                label: Text("New Event"),
               ),
               ButtonSegment(
                 value: TemporalRecordType.activity,
-                label: Text("Activity"),
+                label: Text("New Activity"),
               ),
               ButtonSegment(
                 value: TemporalRecordType.keyValue,
-                label: Text("Key-Value"),
+                label: Text("New Value"),
               ),
             ],
             onSelectionChanged: (value) {
@@ -146,7 +149,7 @@ class _CreateRecordWidgetState extends State<CreateRecordWidget> {
                       : (_) => createRecord(context),
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
-                    hintText: placeholder1,
+                    labelText: keyLabelText,
                     suffixIcon: type == .keyValue
                         ? null
                         : IconButton(
@@ -167,7 +170,7 @@ class _CreateRecordWidgetState extends State<CreateRecordWidget> {
                     onSubmitted: (_) => createRecord(context),
                     decoration: InputDecoration(
                       border: OutlineInputBorder(),
-                      hintText: "Value",
+                      labelText: "Value",
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.send),
                         onPressed: () => createRecord(context),
