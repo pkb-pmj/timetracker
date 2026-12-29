@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:timetracker/db.dart';
+import 'package:uuid/v7.dart';
 
 class const TimestampWidget(final DateTime timestamp, {super.key})
     extends StatelessWidget {
@@ -7,79 +8,123 @@ class const TimestampWidget(final DateTime timestamp, {super.key})
   Widget build(BuildContext context) => Text.rich(
     TextSpan(
       children: [
-        TextSpan(text: timestamp.hour.toString().padLeft(2, '0')),
-        TextSpan(text: ':'),
-        TextSpan(text: timestamp.minute.toString().padLeft(2, '0')),
         TextSpan(
-          text: ':',
-          style: TextStyle(
-            fontSize: 10,
-            color: const .fromARGB(255, 64, 64, 64),
-          ),
+          style: TextStyle(fontSize: 16),
+          children: [
+            TextSpan(text: timestamp.hour.toString().padLeft(2, '0')),
+            TextSpan(text: ':'),
+            TextSpan(text: timestamp.minute.toString().padLeft(2, '0')),
+          ],
         ),
         TextSpan(
-          text: timestamp.second.toString().padLeft(2, '0'),
           style: TextStyle(
-            fontSize: 10,
-            color: const .fromARGB(255, 64, 64, 64),
+            fontSize: 12,
+            color: const .fromARGB(255, 96, 96, 96),
           ),
+          children: [
+            TextSpan(text: ':'),
+            TextSpan(text: timestamp.second.toString().padLeft(2, '0')),
+          ],
         ),
       ],
     ),
+  );
+}
+
+List<Widget> getEditButtons(UuidV7 id) => [
+  IconButton(
+    icon: Icon(Icons.edit_outlined),
+    onPressed: () => (),
+    visualDensity: .compact,
+  ),
+  IconButton(
+    icon: Icon(Icons.delete_outline_outlined),
+    onPressed: () => (),
+    visualDensity: .compact,
+  ),
+];
+
+class const RecordWidget(
+  final UuidV7 id, {
+  final List<Widget> textChildren = const [],
+  final List<Widget> buttonChildren = const [],
+  super.key,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Row(
+    key: super.key,
+    crossAxisAlignment: .center,
+    children: [
+      Expanded(
+        child: Padding(
+          padding: .only(left: 8),
+          child: Row(
+            spacing: 8,
+            crossAxisAlignment: .baseline,
+            textBaseline: .alphabetic,
+            children: textChildren,
+          ),
+        ),
+      ),
+      Row(children: [...buttonChildren, ...getEditButtons(id)]),
+    ],
   );
 }
 
 class const EventWidget(final Event event, {super.key})
     extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => RecordWidget(
+    event.id,
+    textChildren: [
+      TimestampWidget(event.timestamp),
+      Expanded(child: Text(event.name, style: TextStyle(fontSize: 16))),
+    ],
     key: ValueKey(event.id),
-    padding: .all(5),
-    child: Row(
-      spacing: 10,
-      crossAxisAlignment: .baseline,
-      textBaseline: .alphabetic,
-      children: [TimestampWidget(event.timestamp), Text(event.name)],
-    ),
   );
 }
 
 class const ActivityWidget(final Activity activity, {super.key})
     extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => RecordWidget(
+    activity.id,
+    textChildren: [
+      Column(
+        children: [
+          TimestampWidget(activity.start),
+          activity.end != null ? TimestampWidget(activity.end!) : Text('...'),
+        ],
+      ),
+      Expanded(child: Text(activity.name, style: TextStyle(fontSize: 16))),
+    ],
+    buttonChildren: [
+      TextButton.icon(
+        label: Text('Finish'),
+        icon: Icon(Icons.timer_outlined),
+        onPressed: () => (),
+        style: ButtonStyle(visualDensity: .compact),
+      ),
+    ],
     key: ValueKey(activity.id),
-    padding: .all(5),
-    child: Row(
-      spacing: 10,
-      children: [
-        Column(
-          children: [
-            TimestampWidget(activity.start),
-            activity.end != null ? TimestampWidget(activity.end!) : Text('...'),
-          ],
-        ),
-        Text(activity.name),
-      ],
-    ),
   );
 }
 
 class const KeyValueWidget(final KeyValue value, {super.key})
     extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => RecordWidget(
+    value.id,
+    textChildren: [
+      TimestampWidget(value.timestamp),
+      Expanded(
+        child: Text(
+          "${value.key} = ${value.value}",
+          style: TextStyle(fontSize: 16),
+        ),
+      ),
+    ],
     key: ValueKey(value.id),
-    padding: .all(5),
-    child: Row(
-      spacing: 10,
-      crossAxisAlignment: .baseline,
-      textBaseline: .alphabetic,
-      children: [
-        TimestampWidget(value.timestamp),
-        Text("${value.key} = ${value.value}"),
-      ],
-    ),
   );
 }
 
@@ -91,11 +136,11 @@ class const TimelineWidget(final Repository repository, {super.key})
       final record = repository.records[index];
       switch (record) {
         case Event event:
-          return EventWidget(event);
+          return EventWidget(event, key: ValueKey(event.id));
         case Activity activity:
-          return ActivityWidget(activity);
+          return ActivityWidget(activity, key: ValueKey(activity.id));
         case KeyValue value:
-          return KeyValueWidget(value);
+          return KeyValueWidget(value, key: ValueKey(value.id));
       }
     },
     itemCount: repository.records.length,
