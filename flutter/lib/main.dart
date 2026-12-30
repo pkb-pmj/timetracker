@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:timetracker/db.dart';
+import 'package:timetracker/repository.dart';
 import 'package:timetracker/timeline.dart';
 
 void main() {

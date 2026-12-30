@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:timetracker/db.dart';
+import 'package:timetracker/repository.dart';
 import 'package:uuid/v7.dart';
 
 class const TimestampWidget(final DateTime timestamp, {super.key})
