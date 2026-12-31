@@ -118,4 +118,8 @@ class AppDatabase extends _$AppDatabase {
   Future<int> deleteRecord(String id) {
     return (delete(records)..where((r) => r.id.equals(id))).go();
   }
+
+  Future<int> updateRecord(String id, RecordsCompanion record) {
+    return (update(records)..where((r) => r.id.equals(id))).write(record);
+  }
 }

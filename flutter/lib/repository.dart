@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:timetracker/db.dart';
 import 'package:uuid/v7.dart';
 
@@ -60,5 +61,15 @@ class Repository(final AppDatabase db) {
 
   void deleteRecord(String id) async {
     await db.deleteRecord(id);
+  }
+
+  void updateEvent(String id, {DateTime? timestamp, String? name}) async {
+    await db.updateRecord(
+      id,
+      RecordsCompanion(
+        timestamp: timestamp != null ? Value(timestamp) : .absent(),
+        name: name != null ? Value(name) : .absent(),
+      ),
+    );
   }
 }
