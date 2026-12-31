@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:timetracker/edit_record.dart';
 import 'package:timetracker/repository.dart';
 
 class const TimestampWidget(final DateTime timestamp, {super.key})
@@ -31,10 +32,19 @@ class const TimestampWidget(final DateTime timestamp, {super.key})
   );
 }
 
-List<Widget> getEditButtons(String id, BuildContext context) => [
+List<Widget> getEditButtons(TemporalRecord record, BuildContext context) => [
   IconButton(
     icon: Icon(Icons.edit_outlined),
-    onPressed: () => (),
+    onPressed: () {
+      switch (record) {
+        case Event event:
+          showDialog(
+            context: context,
+            builder: (context) => EditEventWidget(event: event),
+          );
+        default:
+      }
+    },
     visualDensity: .compact,
   ),
   IconButton(
@@ -55,7 +65,7 @@ List<Widget> getEditButtons(String id, BuildContext context) => [
                 Provider.of<Repository>(
                   context,
                   listen: false,
-                ).deleteRecord(id);
+                ).deleteRecord(record.id);
                 Navigator.pop(context);
               },
             ),
@@ -68,7 +78,7 @@ List<Widget> getEditButtons(String id, BuildContext context) => [
 ];
 
 class const RecordWidget(
-  final String id, {
+  final TemporalRecord record, {
   final List<Widget> textChildren = const [],
   final List<Widget> buttonChildren = const [],
   super.key,
@@ -89,7 +99,7 @@ class const RecordWidget(
           ),
         ),
       ),
-      Row(children: [...buttonChildren, ...getEditButtons(id, context)]),
+      Row(children: [...buttonChildren, ...getEditButtons(record, context)]),
     ],
   );
 }
@@ -98,7 +108,7 @@ class const EventWidget(final Event event, {super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RecordWidget(
-    event.id,
+    event,
     textChildren: [
       TimestampWidget(event.timestamp),
       Expanded(child: Text(event.name, style: TextStyle(fontSize: 16))),
@@ -111,7 +121,7 @@ class const ActivityWidget(final Activity activity, {super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RecordWidget(
-    activity.id,
+    activity,
     textChildren: [
       Column(
         children: [
@@ -143,7 +153,7 @@ class const KeyValueWidget(final KeyValue value, {super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RecordWidget(
-    value.id,
+    value,
     textChildren: [
       TimestampWidget(value.timestamp),
       Expanded(
