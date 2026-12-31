@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:timetracker/repository.dart';
-import 'package:uuid/v7.dart';
 
 class const TimestampWidget(final DateTime timestamp, {super.key})
     extends StatelessWidget {
@@ -32,7 +31,7 @@ class const TimestampWidget(final DateTime timestamp, {super.key})
   );
 }
 
-List<Widget> getEditButtons(UuidV7 id, BuildContext context) => [
+List<Widget> getEditButtons(String id, BuildContext context) => [
   IconButton(
     icon: Icon(Icons.edit_outlined),
     onPressed: () => (),
@@ -69,7 +68,7 @@ List<Widget> getEditButtons(UuidV7 id, BuildContext context) => [
 ];
 
 class const RecordWidget(
-  final UuidV7 id, {
+  final String id, {
   final List<Widget> textChildren = const [],
   final List<Widget> buttonChildren = const [],
   super.key,

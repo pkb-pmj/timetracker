@@ -3,8 +3,10 @@ import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/v7.dart';
 
-sealed class TemporalRecord {
-  UuidV7 id = UuidV7();
+sealed class TemporalRecord({String? id}) {
+  static final uuid = UuidV7();
+
+  final id = uuid.generate();
 
   DateTime get firstTimestamp;
   DateTime? get lastTimestamp;
@@ -15,24 +17,35 @@ sealed class TemporalRecord {
 
 enum TemporalRecordType { event, activity, keyValue }
 
-class Event(final DateTime timestamp, final String name)
-    extends TemporalRecord {
+class Event({
+  required final DateTime timestamp,
+  required final String name,
+  super.id,
+}) extends TemporalRecord {
   @override
   DateTime get firstTimestamp => timestamp;
   @override
   DateTime? get lastTimestamp => timestamp;
 }
 
-class Activity(final DateTime start, var DateTime? end, final String name)
-    extends TemporalRecord {
+class Activity({
+  required final DateTime start,
+  var DateTime? end,
+  required final String name,
+  super.id,
+}) extends TemporalRecord {
   @override
   DateTime get firstTimestamp => start;
   @override
   DateTime? get lastTimestamp => end;
 }
 
-class KeyValue(final DateTime timestamp, final String key, final String value)
-    extends TemporalRecord {
+class KeyValue({
+  required final DateTime timestamp,
+  required final String key,
+  required final String value,
+  super.id,
+}) extends TemporalRecord {
   @override
   DateTime get firstTimestamp => timestamp;
   @override
@@ -51,21 +64,23 @@ class Repository extends ChangeNotifier {
   }
 
   void createEvent(String name, [DateTime? timestamp]) {
-    _records.add(Event(timestamp ?? .now(), name));
+    _records.add(Event(timestamp: timestamp ?? .now(), name: name));
     _sortAndNotify();
   }
 
   void createActivity(String name, [DateTime? start, DateTime? end]) {
-    _records.add(Activity(start ?? .now(), end, name));
+    _records.add(Activity(start: start ?? .now(), end: end, name: name));
     _sortAndNotify();
   }
 
   void createKeyValue(String key, String value, [DateTime? timestamp]) {
-    _records.add(KeyValue(timestamp ?? .now(), key, value));
+    _records.add(
+      KeyValue(timestamp: timestamp ?? .now(), key: key, value: value),
+    );
     _sortAndNotify();
   }
 
-  void finishActivity(UuidV7 id, [DateTime? timestamp]) {
+  void finishActivity(String id, [DateTime? timestamp]) {
     final record = _records.firstWhere((r) => r.id == id);
     if (record case Activity a) {
       a.end = timestamp ?? .now();
@@ -75,7 +90,7 @@ class Repository extends ChangeNotifier {
     _sortAndNotify();
   }
 
-  void deleteRecord(UuidV7 id) {
+  void deleteRecord(String id) {
     _records.removeWhere((r) => r.id == id);
     notifyListeners();
   }
