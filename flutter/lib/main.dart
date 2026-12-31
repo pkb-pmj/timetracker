@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:timetracker/db.dart';
 import 'package:timetracker/repository.dart';
 import 'package:timetracker/timeline.dart';
 
-void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (context) => Repository(),
-      child: const MyApp(),
-    ),
-  );
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final db = AppDatabase();
+
+  runApp(Provider(create: (context) => Repository(db), child: const MyApp()));
 }
 
 class MyApp extends StatelessWidget {
@@ -74,21 +74,15 @@ class _CreateRecordWidgetState extends State<CreateRecordWidget> {
     final key = keyController.text;
     final value = valueController.text;
     final repository = Provider.of<Repository>(context, listen: false);
+    final n = await repository.getNumberOfRecords();
 
     switch (type) {
       case .event:
-        repository.createEvent(
-          key == '' ? "Test Event ${repository.records.length + 1}" : key,
-        );
+        repository.createEvent(key == '' ? "Test Event ${n + 1}" : key);
       case .activity:
-        repository.createActivity(
-          key == '' ? "Test Activity ${repository.records.length + 1}" : key,
-        );
+        repository.createActivity(key == '' ? "Test Activity ${n + 1}" : key);
       case .keyValue:
-        repository.createKeyValue(
-          key == '' ? "Test Key ${repository.records.length + 1}" : key,
-          value,
-        );
+        repository.createKeyValue(key == '' ? "Test Key ${n + 1}" : key, value);
     }
 
     keyController.clear();

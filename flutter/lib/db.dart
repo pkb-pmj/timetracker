@@ -69,4 +69,53 @@ class AppDatabase extends _$AppDatabase {
 
     return query.watch().map((rows) => rows.map(mapRecord).toList());
   }
+
+  Future<int> getNumberOfRecords() {
+    return records.count().getSingle();
+  }
+
+  Future<int> createEvent(Event event) {
+    return into(records).insert(
+      RecordsCompanion(
+        id: Value(event.id),
+        type: Value(.event),
+        timestamp: Value(event.timestamp),
+        name: Value(event.name),
+      ),
+    );
+  }
+
+  Future<int> createActivity(Activity activity) {
+    return into(records).insert(
+      RecordsCompanion(
+        id: Value(activity.id),
+        type: Value(.activity),
+        timestamp: Value(activity.start),
+        end: Value(activity.end),
+        name: Value(activity.name),
+      ),
+    );
+  }
+
+  Future<int> createKeyValue(KeyValue keyValue) {
+    return into(records).insert(
+      RecordsCompanion(
+        id: Value(keyValue.id),
+        type: Value(.keyValue),
+        timestamp: Value(keyValue.timestamp),
+        name: Value(keyValue.key),
+        value: Value(keyValue.value),
+      ),
+    );
+  }
+
+  Future<int> finishActivity(String id, [DateTime? timestamp]) {
+    return (update(records)..where((r) => r.id.equals(id))).write(
+      RecordsCompanion(end: Value(timestamp ?? .now())),
+    );
+  }
+
+  Future<int> deleteRecord(String id) {
+    return (delete(records)..where((r) => r.id.equals(id))).go();
+  }
 }

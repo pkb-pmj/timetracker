@@ -160,18 +160,29 @@ class const KeyValueWidget(final KeyValue value, {super.key})
 class const TimelineWidget(final Repository repository, {super.key})
     extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => ListView.builder(
-    itemBuilder: (context, index) {
-      final record = repository.records[index];
-      switch (record) {
-        case Event event:
-          return EventWidget(event, key: ValueKey(event.id));
-        case Activity activity:
-          return ActivityWidget(activity, key: ValueKey(activity.id));
-        case KeyValue value:
-          return KeyValueWidget(value, key: ValueKey(value.id));
+  Widget build(BuildContext context) => StreamBuilder(
+    stream: repository.records,
+    builder: (context, snapshot) {
+      final records = snapshot.data;
+
+      if (records == null) {
+        return const Center(child: CircularProgressIndicator());
       }
+
+      return ListView.builder(
+        itemBuilder: (context, index) {
+          final record = records[index];
+          switch (record) {
+            case Event event:
+              return EventWidget(event, key: ValueKey(event.id));
+            case Activity activity:
+              return ActivityWidget(activity, key: ValueKey(activity.id));
+            case KeyValue value:
+              return KeyValueWidget(value, key: ValueKey(value.id));
+          }
+        },
+        itemCount: records.length,
+      );
     },
-    itemCount: repository.records.length,
   );
 }

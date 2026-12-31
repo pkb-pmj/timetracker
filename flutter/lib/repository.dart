@@ -1,18 +1,12 @@
-import 'dart:collection';
-
-import 'package:flutter/foundation.dart';
+import 'package:timetracker/db.dart';
 import 'package:uuid/v7.dart';
 
-sealed class TemporalRecord({String? id}) {
+sealed class TemporalRecord {
   static final uuid = UuidV7();
 
-  final id = uuid.generate();
+  final String id;
 
-  DateTime get firstTimestamp;
-  DateTime? get lastTimestamp;
-
-  int compareToFirstTimestamp(TemporalRecord other) =>
-      firstTimestamp.compareTo(other.firstTimestamp);
+  new({String? id}) : id = id ?? uuid.generate();
 }
 
 enum TemporalRecordType { event, activity, keyValue }
@@ -21,77 +15,50 @@ class Event({
   required final DateTime timestamp,
   required final String name,
   super.id,
-}) extends TemporalRecord {
-  @override
-  DateTime get firstTimestamp => timestamp;
-  @override
-  DateTime? get lastTimestamp => timestamp;
-}
+}) extends TemporalRecord;
 
 class Activity({
   required final DateTime start,
-  var DateTime? end,
+  final DateTime? end,
   required final String name,
   super.id,
-}) extends TemporalRecord {
-  @override
-  DateTime get firstTimestamp => start;
-  @override
-  DateTime? get lastTimestamp => end;
-}
+}) extends TemporalRecord;
 
 class KeyValue({
   required final DateTime timestamp,
   required final String key,
   required final String value,
   super.id,
-}) extends TemporalRecord {
-  @override
-  DateTime get firstTimestamp => timestamp;
-  @override
-  DateTime? get lastTimestamp => timestamp;
-}
+}) extends TemporalRecord;
 
-class Repository extends ChangeNotifier {
-  final List<TemporalRecord> _records = [];
+class Repository(final AppDatabase db) {
+  Stream<List<TemporalRecord>> get records => db.getAllRecords();
 
-  UnmodifiableListView<TemporalRecord> get records =>
-      UnmodifiableListView(_records);
-
-  void _sortAndNotify() {
-    _records.sort((a, b) => a.compareToFirstTimestamp(b));
-    notifyListeners();
+  Future<int> getNumberOfRecords() {
+    return db.getNumberOfRecords();
   }
 
-  void createEvent(String name, [DateTime? timestamp]) {
-    _records.add(Event(timestamp: timestamp ?? .now(), name: name));
-    _sortAndNotify();
+  void createEvent(String name, [DateTime? timestamp]) async {
+    await db.createEvent(Event(timestamp: timestamp ?? .now(), name: name));
   }
 
-  void createActivity(String name, [DateTime? start, DateTime? end]) {
-    _records.add(Activity(start: start ?? .now(), end: end, name: name));
-    _sortAndNotify();
+  void createActivity(String name, [DateTime? start, DateTime? end]) async {
+    await db.createActivity(
+      Activity(start: start ?? .now(), end: end, name: name),
+    );
   }
 
-  void createKeyValue(String key, String value, [DateTime? timestamp]) {
-    _records.add(
+  void createKeyValue(String key, String value, [DateTime? timestamp]) async {
+    await db.createKeyValue(
       KeyValue(timestamp: timestamp ?? .now(), key: key, value: value),
     );
-    _sortAndNotify();
   }
 
-  void finishActivity(String id, [DateTime? timestamp]) {
-    final record = _records.firstWhere((r) => r.id == id);
-    if (record case Activity a) {
-      a.end = timestamp ?? .now();
-    } else {
-      throw ('not an Activity', record);
-    }
-    _sortAndNotify();
+  void finishActivity(String id, [DateTime? timestamp]) async {
+    await db.finishActivity(id, timestamp);
   }
 
-  void deleteRecord(String id) {
-    _records.removeWhere((r) => r.id == id);
-    notifyListeners();
+  void deleteRecord(String id) async {
+    await db.deleteRecord(id);
   }
 }
