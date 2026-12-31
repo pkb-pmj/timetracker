@@ -1,0 +1,2 @@
+- [ ] trim text in TextFields
+- [ ] notifications for creating recurring records
