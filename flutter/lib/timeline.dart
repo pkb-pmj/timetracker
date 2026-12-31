@@ -39,7 +39,7 @@ List<Widget> getEditButtons(String id, BuildContext context) => [
   ),
   IconButton(
     icon: Icon(Icons.delete_outline_outlined),
-    onPressed: () => {
+    onPressed: () {
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
@@ -61,7 +61,7 @@ List<Widget> getEditButtons(String id, BuildContext context) => [
             ),
           ],
         ),
-      ),
+      );
     },
     visualDensity: .compact,
   ),
