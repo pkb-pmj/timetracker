@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -121,6 +122,95 @@ class _EventEditorState extends State<EventEditor> {
           ),
         ],
       ),
+      TextField(
+        controller: nameController,
+        decoration: InputDecoration(
+          border: OutlineInputBorder(),
+          labelText: "Name",
+        ),
+      ),
+    ],
+  );
+}
+
+class const ActivityEditor({required final Activity activity, super.key})
+    extends StatefulWidget {
+  @override
+  State<ActivityEditor> createState() => _ActivityEditorState();
+}
+
+class _ActivityEditorState extends State<ActivityEditor> {
+  late TextEditingController nameController = TextEditingController(
+    text: widget.activity.name,
+  );
+  late DateTime startDate = widget.activity.start;
+  late TimeOfDay startTime = .fromDateTime(widget.activity.start);
+  late DateTime? endDate = widget.activity.end;
+  late TimeOfDay? endTime = widget.activity.end != null
+      ? .fromDateTime(widget.activity.end!)
+      : null;
+  late bool finished = widget.activity.end != null;
+
+  @override
+  Widget build(BuildContext context) => RecordEditor(
+    headerText: "Edit activity",
+    record: widget.activity,
+    onSave: () {
+      context.read<Repository>().updateActivity(
+        widget.activity.id,
+        name: nameController.text,
+        start: startDate.copyWith(
+          hour: startTime.hour,
+          minute: startTime.minute,
+        ),
+        end: Value(
+          finished
+              ? endDate!.copyWith(hour: endTime!.hour, minute: endTime!.minute)
+              : null,
+        ),
+      );
+      Navigator.pop(context);
+    },
+    children: [
+      Row(
+        spacing: 8,
+        children: [
+          Expanded(child: Text("Start:", style: TextStyle(fontSize: 16))),
+          DateEditor(
+            date: startDate,
+            onSelected: (newDate) => setState(() => startDate = newDate),
+          ),
+          TimeEditor(
+            time: startTime,
+            onSelected: (newTime) => setState(() => startTime = newTime),
+          ),
+        ],
+      ),
+      CheckboxListTile(
+        title: Text("Finished", style: TextStyle(fontSize: 16)),
+        onChanged: (value) => setState(() {
+          if (value == null) return;
+          finished = value;
+          if (finished && endDate == null) endDate = .now();
+          if (finished && endTime == null) endTime = .now();
+        }),
+        value: finished,
+      ),
+      if (finished)
+        Row(
+          spacing: 8,
+          children: [
+            Expanded(child: Text("End:", style: TextStyle(fontSize: 16))),
+            DateEditor(
+              date: endDate,
+              onSelected: (newDate) => setState(() => endDate = newDate),
+            ),
+            TimeEditor(
+              time: endTime,
+              onSelected: (newTime) => setState(() => endTime = newTime),
+            ),
+          ],
+        ),
       TextField(
         controller: nameController,
         decoration: InputDecoration(

@@ -72,4 +72,20 @@ class Repository(final AppDatabase db) {
       ),
     );
   }
+
+  void updateActivity(
+    String id, {
+    DateTime? start,
+    Value<DateTime?> end = const Value.absent(),
+    String? name,
+  }) async {
+    await db.updateRecord(
+      id,
+      RecordsCompanion(
+        timestamp: start != null ? Value(start) : .absent(),
+        end: end,
+        name: name != null ? Value(name) : .absent(),
+      ),
+    );
+  }
 }

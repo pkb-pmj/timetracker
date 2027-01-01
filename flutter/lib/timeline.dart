@@ -42,6 +42,11 @@ List<Widget> getEditButtons(TemporalRecord record, BuildContext context) => [
             context: context,
             builder: (context) => EventEditor(event: event),
           );
+        case Activity activity:
+          showDialog(
+            context: context,
+            builder: (context) => ActivityEditor(activity: activity),
+          );
         default:
       }
     },
