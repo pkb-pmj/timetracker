@@ -33,7 +33,7 @@ class KeyValue({
 }) extends TemporalRecord;
 
 class Repository(final AppDatabase db) {
-  Stream<List<TemporalRecord>> get records => db.getAllRecords();
+  final Stream<List<TemporalRecord>> records = db.getAllRecords();
 
   Future<int> getNumberOfRecords() {
     return db.getNumberOfRecords();
