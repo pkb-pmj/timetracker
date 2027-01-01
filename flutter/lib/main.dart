@@ -41,7 +41,18 @@ class MyHomePage extends StatelessWidget {
         children: [
           Expanded(child: TimelineWidget()),
           TapRegion(
-            child: CreateRecordWidget(),
+            child: Container(
+              decoration: BoxDecoration(
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.2),
+                    blurRadius: 8,
+                  ),
+                ],
+                color: Theme.of(context).colorScheme.surface,
+              ),
+              child: SafeArea(child: CreateRecordWidget()),
+            ),
             onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
           ),
         ],
@@ -98,15 +109,16 @@ class _CreateRecordWidgetState extends State<CreateRecordWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return Container(
       padding: .all(12),
       child: Column(
-        spacing: 8,
+        spacing: 12,
         crossAxisAlignment: .stretch,
         children: [
           SegmentedButton(
             selected: .from([type]),
             showSelectedIcon: false,
+            style: ButtonStyle(tapTargetSize: .shrinkWrap),
             segments: [
               ButtonSegment(
                 value: TemporalRecordType.event,
