@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:timetracker/repository.dart';
 
@@ -45,7 +46,7 @@ class const DateEditor({
       );
       if (newDate != null) onSelected(newDate);
     },
-    child: Text(date.toString()),
+    child: Text(DateFormat('yyyy-MM-dd').format(date)),
   );
 }
 
