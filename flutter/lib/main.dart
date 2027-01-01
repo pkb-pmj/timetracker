@@ -39,12 +39,7 @@ class MyHomePage extends StatelessWidget {
       ),
       body: Column(
         children: [
-          Expanded(
-            child: Consumer<Repository>(
-              builder: (context, repository, child) =>
-                  TimelineWidget(repository),
-            ),
-          ),
+          Expanded(child: TimelineWidget()),
           TapRegion(
             child: CreateRecordWidget(),
             onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),

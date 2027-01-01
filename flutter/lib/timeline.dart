@@ -172,11 +172,10 @@ class const KeyValueWidget(final KeyValue value, {super.key})
   );
 }
 
-class const TimelineWidget(final Repository repository, {super.key})
-    extends StatelessWidget {
+class const TimelineWidget({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StreamBuilder(
-    stream: repository.records,
+    stream: context.read<Repository>().records,
     builder: (context, snapshot) {
       final records = snapshot.data;
 
