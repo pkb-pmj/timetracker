@@ -29,6 +29,41 @@ class const RecordEditor({
   );
 }
 
+class const DateEditor({
+  required final DateTime date,
+  required final Function(DateTime) onSelected,
+  super.key,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: () async {
+      final newDate = await showDatePicker(
+        context: context,
+        firstDate: .new(date.year - 50),
+        lastDate: .new(date.year + 50),
+        initialDate: date,
+      );
+      if (newDate != null) onSelected(newDate);
+    },
+    child: Text(date.toString()),
+  );
+}
+
+class const TimeEditor({
+  required final TimeOfDay time,
+  required final Function(TimeOfDay) onSelected,
+  super.key,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: () async {
+      final newTime = await showTimePicker(context: context, initialTime: time);
+      if (newTime != null) onSelected(newTime);
+    },
+    child: Text(time.toString()),
+  );
+}
+
 class const EventEditor({required final Event event, super.key})
     extends StatefulWidget {
   @override
@@ -61,27 +96,13 @@ class _EventEditorState extends State<EventEditor> {
     children: [
       Row(
         children: [
-          TextButton(
-            onPressed: () async {
-              final newDate = await showDatePicker(
-                context: context,
-                firstDate: .new(widget.event.timestamp.year - 50),
-                lastDate: .new(widget.event.timestamp.year + 50),
-                initialDate: widget.event.timestamp,
-              );
-              if (newDate != null) setState(() => date = newDate);
-            },
-            child: Text(date.toString()),
+          DateEditor(
+            date: date,
+            onSelected: (newDate) => setState(() => date = newDate),
           ),
-          TextButton(
-            onPressed: () async {
-              final newTime = await showTimePicker(
-                context: context,
-                initialTime: TimeOfDay.fromDateTime(widget.event.timestamp),
-              );
-              if (newTime != null) setState(() => time = newTime);
-            },
-            child: Text(time.toString()),
+          TimeEditor(
+            time: TimeOfDay.fromDateTime(widget.event.timestamp),
+            onSelected: (newTime) => setState(() => time = newTime),
           ),
         ],
       ),
