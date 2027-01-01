@@ -61,7 +61,9 @@ class const TimeEditor({
       final newTime = await showTimePicker(context: context, initialTime: time);
       if (newTime != null) onSelected(newTime);
     },
-    child: Text(time.toString()),
+    child: Text(
+      "${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}",
+    ),
   );
 }
 
@@ -86,11 +88,7 @@ class _EventEditorState extends State<EventEditor> {
       context.read<Repository>().updateEvent(
         widget.event.id,
         name: nameController.text,
-        timestamp: date.copyWith(
-          hour: time.hour,
-          minute: time.minute,
-          second: widget.event.timestamp.second,
-        ),
+        timestamp: date.copyWith(hour: time.hour, minute: time.minute),
       );
       Navigator.pop(context);
     },
@@ -102,7 +100,7 @@ class _EventEditorState extends State<EventEditor> {
             onSelected: (newDate) => setState(() => date = newDate),
           ),
           TimeEditor(
-            time: TimeOfDay.fromDateTime(widget.event.timestamp),
+            time: time,
             onSelected: (newTime) => setState(() => time = newTime),
           ),
         ],
