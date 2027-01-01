@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:timetracker/edit_record.dart';
+import 'package:timetracker/record_editor.dart';
 import 'package:timetracker/repository.dart';
 
 class const TimestampWidget(final DateTime timestamp, {super.key})
@@ -40,7 +40,7 @@ List<Widget> getEditButtons(TemporalRecord record, BuildContext context) => [
         case Event event:
           showDialog(
             context: context,
-            builder: (context) => EditEventWidget(event: event),
+            builder: (context) => EventEditor(event: event),
           );
         default:
       }

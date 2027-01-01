@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:timetracker/repository.dart';
 
-class const EditRecordWidget({
+class const RecordEditor({
   required final String headerText,
   required final TemporalRecord record,
   required final List<Widget> children,
@@ -29,13 +29,13 @@ class const EditRecordWidget({
   );
 }
 
-class const EditEventWidget({required final Event event, super.key})
+class const EventEditor({required final Event event, super.key})
     extends StatefulWidget {
   @override
-  State<EditEventWidget> createState() => _EditEventWidgetState();
+  State<EventEditor> createState() => _EventEditorState();
 }
 
-class _EditEventWidgetState extends State<EditEventWidget> {
+class _EventEditorState extends State<EventEditor> {
   late TextEditingController nameController = TextEditingController(
     text: widget.event.name,
   );
@@ -43,7 +43,7 @@ class _EditEventWidgetState extends State<EditEventWidget> {
   late TimeOfDay time = .fromDateTime(widget.event.timestamp);
 
   @override
-  Widget build(BuildContext context) => EditRecordWidget(
+  Widget build(BuildContext context) => RecordEditor(
     headerText: "Edit event",
     record: widget.event,
     onSave: () {
