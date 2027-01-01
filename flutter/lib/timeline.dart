@@ -184,6 +184,7 @@ class const TimelineWidget({super.key}) extends StatelessWidget {
       }
 
       return ListView.builder(
+        padding: .symmetric(vertical: 8, horizontal: 0),
         itemBuilder: (context, index) {
           final record = records[index];
           switch (record) {
