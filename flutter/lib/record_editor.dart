@@ -13,7 +13,7 @@ class const RecordEditor({
   @override
   Widget build(BuildContext context) => AlertDialog(
     content: Column(
-      spacing: 8,
+      spacing: 16,
       children: [
         Text(headerText, style: TextStyle(fontSize: 20)),
         Text(record.id),
@@ -31,39 +31,53 @@ class const RecordEditor({
 }
 
 class const DateEditor({
-  required final DateTime date,
+  required final DateTime? date,
   required final Function(DateTime) onSelected,
   super.key,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => TextButton(
-    onPressed: () async {
-      final newDate = await showDatePicker(
-        context: context,
-        firstDate: .new(date.year - 50),
-        lastDate: .new(date.year + 50),
-        initialDate: date,
-      );
-      if (newDate != null) onSelected(newDate);
-    },
-    child: Text(DateFormat('yyyy-MM-dd').format(date)),
-  );
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: () async {
+        final date = this.date ?? .now();
+        final newDate = await showDatePicker(
+          context: context,
+          firstDate: .new(date.year - 50),
+          lastDate: .new(date.year + 50),
+          initialDate: date,
+        );
+        if (newDate != null) onSelected(newDate);
+      },
+      label: Text(
+        date != null ? DateFormat('yyyy-MM-dd').format(date!) : '????-??-??',
+      ),
+      icon: Icon(Icons.calendar_month),
+      style: ButtonStyle(visualDensity: .comfortable),
+    );
+  }
 }
 
 class const TimeEditor({
-  required final TimeOfDay time,
+  required final TimeOfDay? time,
   required final Function(TimeOfDay) onSelected,
   super.key,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => TextButton(
+  Widget build(BuildContext context) => OutlinedButton.icon(
     onPressed: () async {
-      final newTime = await showTimePicker(context: context, initialTime: time);
+      final newTime = await showTimePicker(
+        context: context,
+        initialTime: time ?? .now(),
+      );
       if (newTime != null) onSelected(newTime);
     },
-    child: Text(
-      "${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}",
+    label: Text(
+      time != null
+          ? "${time!.hour.toString().padLeft(2, '0')}:${time!.minute.toString().padLeft(2, '0')}"
+          : "??:??",
     ),
+    icon: Icon(Icons.schedule),
+    style: ButtonStyle(visualDensity: .comfortable),
   );
 }
 
@@ -94,7 +108,9 @@ class _EventEditorState extends State<EventEditor> {
     },
     children: [
       Row(
+        spacing: 8,
         children: [
+          Expanded(child: Text("Timestamp:", style: TextStyle(fontSize: 16))),
           DateEditor(
             date: date,
             onSelected: (newDate) => setState(() => date = newDate),
